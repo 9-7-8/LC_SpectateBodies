@@ -37,3 +37,15 @@ next-player call that comes from vanilla's E handler (E is Spectate Enemies' key
 ## Checked
 
 Built against v81's Assembly-CSharp. Not run in the game yet.
+
+## Game test (Debug builds only)
+
+`dotnet build -c Debug src/SpectateBodies` builds `SelfTest/SelfTest.cs` in; Release leaves it out. Launch with `--sb-test`.
+Once landed it waits up to 8 s for the player to die (a harness may kill them), else kills them itself (`KillPlayer`,
+bludgeoning, body spawned). Then, within one frame, it calls `SpectateNextPlayer` (what the click calls) and checks: own
+body first, pivot on the ragdoll and camera within 1.5 m, the HUD text, the wrap with one body, then the next body (a
+local-only stand-in ragdoll given to an empty player slot) and the wrap back. Solo, dying sets `allPlayersDead` and the
+mod rightly leaves the game-over view alone (checked first); the cycle checks clear `allPlayersDead` and
+`overrideSpectateCamera` for those calls and put everything back. Lines: `SB FACT`, `SB PASS|FAIL <check>`, then
+`SB RESULT PASSED` or `SB RESULT FAILED: <reason>`. Not covered: the click on a watched body (`ActivateItem_performed`
+needs a real performed input context), and frame-by-frame following (solo, the game-over view takes over).
