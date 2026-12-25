@@ -5,7 +5,7 @@
     <RootNamespace>SpectateBodiesMod</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <!-- no debug file, and source paths mapped to ".": no folder path from the build machine ends up in the DLL -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>

@@ -14,6 +14,9 @@ namespace SpectateBodiesMod
         internal static DeadBodyInfo Current;
         static bool? lastInside;
 
+        const float SpectateFieldOfView = 66f;   // the spectate camera's view angle while a body is watched
+        const float InteriorBelowY = -80f;       // facility interiors sit far below the moon's surface
+
         internal static bool Active => Current != null;
 
         internal static void Clear()
@@ -83,21 +86,21 @@ namespace SpectateBodiesMod
         internal static void Follow(PlayerControllerB me)
         {
             var at = Current.bodyParts[0].position;
-            StartOfRound.Instance.spectateCamera.fieldOfView = 66f;
+            StartOfRound.Instance.spectateCamera.fieldOfView = SpectateFieldOfView;
             me.spectateCameraPivot.position = at;
             me.RaycastSpectateCameraAroundPivot();
             UpdateLighting(at);
         }
 
         /// <summary>Inside or outside lighting to match where the body is (the game does this for a watched player), set again
-        /// only when the body moves between the two. Facility interiors sit far below the moon's surface.</summary>
+        /// only when the body moves between the two.</summary>
         static void UpdateLighting(Vector3 at)
         {
             var tod = TimeOfDay.Instance;
             if (tod == null) return;
             var ship = StartOfRound.Instance.shipInnerRoomBounds;
             bool inShip = ship != null && ship.bounds.Contains(at);
-            bool inside = inShip || at.y < -80f;
+            bool inside = inShip || at.y < InteriorBelowY;
             if (lastInside == inside) return;
             lastInside = inside;
             tod.insideLighting = inside;

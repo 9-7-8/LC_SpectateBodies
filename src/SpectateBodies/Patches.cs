@@ -69,6 +69,7 @@ namespace SpectateBodiesMod
             return false;
         }
 
+        /// <summary>After the game's E handler, also when it threw: the flag set in <see cref="Interact"/> never outlives the call.</summary>
         [HarmonyPatch(typeof(PlayerControllerB), nameof(PlayerControllerB.Interact_performed)), HarmonyFinalizer]
         static Exception InteractDone(Exception __exception)
         {
@@ -76,10 +77,11 @@ namespace SpectateBodiesMod
             return __exception;
         }
 
-        /// <summary>A new day or the ship leaving: back to the game's own spectating.</summary>
+        /// <summary>A new day: everyone is alive again and the bodies are gone, so back to the game's own spectating.</summary>
         [HarmonyPatch(typeof(StartOfRound), nameof(StartOfRound.ReviveDeadPlayers)), HarmonyPostfix]
         static void Revived() => Bodies.Clear();
 
+        /// <summary>The ship leaving: the game takes the spectate camera over, so the watched body is let go.</summary>
         [HarmonyPatch(typeof(StartOfRound), nameof(StartOfRound.ShipLeave)), HarmonyPostfix]
         static void ShipLeft() => Bodies.Clear();
     }

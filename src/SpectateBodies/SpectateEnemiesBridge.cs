@@ -12,6 +12,7 @@ namespace SpectateBodiesMod
     {
         internal const string Guid = "SpectateEnemy";
         const string TypeName = "SpectateEnemy.SpectateEnemies";
+        const string AssemblyName = "SpectateEnemy";
         static bool looked;
         static FieldInfo instance, spectatingEnemies;
         static MethodInfo isMenuOpen;
@@ -29,7 +30,7 @@ namespace SpectateBodiesMod
                     // AccessTools.TypeByName, which lists every type of every loaded mod (a hitch on a dead player's first click)
                     Type t = null;
                     if (Chainloader.PluginInfos.TryGetValue(Guid, out var info))
-                        t = info.Instance != null ? info.Instance.GetType().Assembly.GetType(TypeName) : Type.GetType(TypeName + ", SpectateEnemy");
+                        t = info.Instance != null ? info.Instance.GetType().Assembly.GetType(TypeName) : Type.GetType(TypeName + ", " + AssemblyName);
                     if (t != null)
                     {
                         instance = AccessTools.Field(t, "Instance");
@@ -51,7 +52,7 @@ namespace SpectateBodiesMod
             {
                 if (!Loaded) return false;
                 try { var i = Instance(); return i != null && spectatingEnemies != null && (bool)spectatingEnemies.GetValue(i); }
-                catch { return false; }
+                catch { return false; }   // a Spectate Enemies version with other members: treated as not there, every frame, so no log
             }
         }
 
@@ -62,7 +63,7 @@ namespace SpectateBodiesMod
             {
                 if (!Loaded) return false;
                 try { var i = Instance(); return i != null && isMenuOpen != null && (bool)isMenuOpen.Invoke(i, null); }
-                catch { return false; }
+                catch { return false; }   // a Spectate Enemies version with other members: treated as not there, every frame, so no log
             }
         }
     }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+- Code clean-up; no change in behaviour.
+
 ## 0.1.1
 - With Spectate Enemies installed, no more short hitch the first time a dead player presses next-player: its state is found in its own file instead of by searching every type of every loaded mod. Nothing else changes.
 
