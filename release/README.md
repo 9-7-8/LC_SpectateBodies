@@ -8,26 +8,47 @@
 **Want to see what happened to you, or keep an eye on your own corpse while the crew drags it home?** Spectate Bodies
 puts the bodies of the dead into the spectator cycle.
 
-## What it does
+## What you get
 
-- **Bodies join the cycle.** While you're dead, the next-player button (left click) goes through the living players as
-  usual, then **your own body**, then **the crew's bodies**, and round again.
+- **Bodies join the spectator cycle.** While you're dead, the next-player button (left click) goes through the living
+  players as usual, then **your own body**, then **the crew's bodies**, and round again.
 - **The camera orbits the body** the same way it orbits a player, and follows it when someone carries it or it's in the
   ship. The spectating line reads `(Spectating: name's body)`.
-- **Gone bodies are skipped.** A body that was taken away or destroyed drops out of the cycle; if you were watching it,
+- **Gone bodies are skipped.** A body that was taken away or destroyed drops out of the cycle. If you were watching it,
   the camera goes back to the closest living player.
-- **Works with Spectate Enemies.** Its swap key, enemy mode and settings window work as before; while you're watching
+- **Works with Spectate Enemies.** Its swap key, enemy mode and settings window work as before. While you're watching
   enemies, bodies stay out of the way. Swap back and bodies are in the player cycle again.
 
-## Setting
+## What it needs
 
-| Setting | Default | What it does |
-|---|---|---|
-| `General / Enabled` | on | Off = the game's own spectating. Works straight away. |
+- Lethal Company v81 and [BepInEx 5](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/).
+- **Client-side.** Only your own spectator camera changes. Nothing goes over the network, and players without the mod
+  are unaffected.
+- Optional: [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) for the in-game settings
+  menu, and [Spectate Enemies](https://thunderstore.io/c/lethal-company/p/AllToasters/SpectateEnemies/) by AllToasters.
 
-With [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) installed, it's in its menu.
+## Settings
 
-## Multiplayer
+One setting, in the BepInEx config (`nine78.spectatebodies.cfg`) or LethalConfig's menu: `General / Enabled` (on by
+default). Off gives you the game's own spectating, and it works straight away.
 
-**Client-side.** Only your own spectator camera changes; nothing goes over the network, and players without it are
-unaffected.
+## Install
+
+Download the zip from the [releases page](https://github.com/9-7-8/LC_SpectateBodies/releases) and import it in your mod
+manager (r2modman or Gale: import local mod), or copy the zip's `BepInEx` folder into the game folder.
+
+## Known limits
+
+- Bodies are only in the cycle while they exist: a body that was taken away or destroyed can't be watched.
+- When the whole crew is dead, the game's own end-of-day view takes over.
+
+## Testing
+
+Built against Lethal Company v81. It has not been played in the game yet, alone or with a second player.
+
+## Licence
+
+[GPL-3.0](https://github.com/9-7-8/LC_SpectateBodies/blob/HEAD/LICENSE). Spectate Enemies is AllToasters' mod; Spectate
+Bodies only reads its state and ships none of it.
+
+Developers: see [DEVELOPERS.md](https://github.com/9-7-8/LC_SpectateBodies/blob/HEAD/DEVELOPERS.md).

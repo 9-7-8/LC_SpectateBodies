@@ -1,54 +1,53 @@
-# Spectate Bodies (developer notes)
+# Spectate Bodies
 
-Lethal Company v81 mod. GUID `nine78.spectatebodies`. The player page is [release/README.md](release/README.md).
+![Lethal Company: made for v81](https://img.shields.io/badge/Lethal%20Company-made%20for%20v81-3f9b57?style=flat-square&labelColor=1d1f24)
+[![needs: BepInEx 5](https://img.shields.io/badge/needs-BepInEx%205-3f9b57?style=flat-square&labelColor=1d1f24)](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/)
+![status: pre-release](https://img.shields.io/badge/status-pre--release-3f9b57?style=flat-square&labelColor=1d1f24)
+[![licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-3f9b57?style=flat-square&labelColor=1d1f24)](https://github.com/9-7-8/LC_SpectateBodies/blob/HEAD/LICENSE)
 
-## How it works
+A Lethal Company mod that lets dead players spectate dead bodies: your own corpse and the crew's, not only the living.
 
-Vanilla `PlayerControllerB.SpectateNextPlayer` only cycles living players; `SetWhoToSpectate` (each `LateUpdate` while
-dead) puts `spectateCameraPivot` on the watched player and calls `RaycastSpectateCameraAroundPivot`; mouse look rotates the
-pivot. Bodies are `DeadBodyInfo` ragdolls (`player.deadBody`); their positions are already the same on every screen (the
-host's `SyncBodyPositionWithClients`, and a carried body hangs off its carrier), so nothing is networked.
+## What you get
 
-- `Bodies`: the cycle (living players in the game's order, your body, the crew's bodies) and the watched body. While a
-  body is watched, `spectatedPlayerScript` is null, as Spectate Enemies does for enemies; every vanilla use checks for null.
-  A body is valid while its owner is dead, it is the owner's current `deadBody`, and it is active and not `deactivated`.
-- `SpectateNextPlayer` prefix: the button press moves through that cycle. Calls with `getClosest` (the watched player died)
-  stay vanilla.
-- `SetWhoToSpectate` prefix: while a body is watched, the pivot goes to `bodyParts[0]` (as vanilla does for your own body)
-  and the vanilla orbit/wall raycast runs; inside/outside lighting follows the body (ship bounds, or below y -80 = facility).
-  If the body becomes invalid, all players die, or the game-over view starts, it lets go and vanilla picks the closest player.
-- `ActivateItem_performed` / `Interact_performed` prefixes: vanilla ignores the button unless a living player is watched,
-  so the press is taken here while a body is watched.
-- `ReviveDeadPlayers` / `ShipLeave` postfixes: let go.
+- **Bodies join the spectator cycle.** While you're dead, the next-player button (left click) goes through the living
+  players as usual, then **your own body**, then **the crew's bodies**, and round again.
+- **The camera orbits the body** the same way it orbits a player, and follows it when someone carries it or it's in the
+  ship. The spectating line reads `(Spectating: name's body)`.
+- **Gone bodies are skipped.** A body that was taken away or destroyed drops out of the cycle. If you were watching it,
+  the camera goes back to the closest living player.
+- **Works with Spectate Enemies.** Its swap key, enemy mode and settings window work as before. While you're watching
+  enemies, bodies stay out of the way. Swap back and bodies are in the player cycle again.
 
-### Spectate Enemies (AllToasters, 2.9.1)
+## What it needs
 
-Read from its code: its swap key (E) toggles `SpectatingEnemies`; while on, its own `LateUpdate` moves the pivot and its
-`SpectateNextPlayer` prefix returns false; its `ActivateItem_performed` prefix cycles enemies, or returns false while its
-settings window is open. Spectate Bodies reads `SpectatingEnemies` and `IsMenuOpen()` by reflection (soft dependency; since
-0.1.1 the class `SpectateEnemy.SpectateEnemies` is taken from its plugin's own assembly, found through
-`Chainloader.PluginInfos`, on first use, not with `AccessTools.TypeByName`, which lists every type of every loaded mod) and
-does nothing while either is true, lets go of a watched body when enemy mode starts, honours `__runOriginal`, and leaves a
-next-player call that comes from vanilla's E handler (E is Spectate Enemies' key) exactly as before.
+- Lethal Company v81 and [BepInEx 5](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/).
+- **Client-side.** Only your own spectator camera changes. Nothing goes over the network, and players without the mod
+  are unaffected.
+- Optional: [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) for the in-game settings
+  menu, and [Spectate Enemies](https://thunderstore.io/c/lethal-company/p/AllToasters/SpectateEnemies/) by AllToasters.
 
-## Build
+## Settings
 
-`dotnet build -c Release src/SpectateBodies` (paths in the csproj, overridable with `-p:GameManaged=... -p:BepInExCore=...
--p:LethalConfigDll=...`), then `python -I tools/package_release.py`. `PathMap` keeps build paths out of the DLL.
+One setting, in the BepInEx config (`nine78.spectatebodies.cfg`) or LethalConfig's menu: `General / Enabled` (on by
+default). Off gives you the game's own spectating, and it works straight away.
 
-## Checked
+## Install
 
-Built against v81's Assembly-CSharp. Not run in the game yet (0.1.1 included: to check it, one `--sb-test` run with Spectate
-Enemies in the profile, and no "Spectate Enemies is installed but its state couldn't be read" warning in the log).
+Download the zip from the [releases page](https://github.com/9-7-8/LC_SpectateBodies/releases) and import it in your mod
+manager (r2modman or Gale: import local mod), or copy the zip's `BepInEx` folder into the game folder.
 
-## Game test (Debug builds only)
+## Known limits
 
-`dotnet build -c Debug src/SpectateBodies` builds `SelfTest/SelfTest.cs` in; Release leaves it out. Launch with `--sb-test`.
-Once landed it waits up to 8 s for the player to die (a harness may kill them), else kills them itself (`KillPlayer`,
-bludgeoning, body spawned). Then, within one frame, it calls `SpectateNextPlayer` (what the click calls) and checks: own
-body first, pivot on the ragdoll and camera within 1.5 m, the HUD text, the wrap with one body, then the next body (a
-local-only stand-in ragdoll given to an empty player slot) and the wrap back. Solo, dying sets `allPlayersDead` and the
-mod rightly leaves the game-over view alone (checked first); the cycle checks clear `allPlayersDead` and
-`overrideSpectateCamera` for those calls and put everything back. Lines: `SB FACT`, `SB PASS|FAIL <check>`, then
-`SB RESULT PASSED` or `SB RESULT FAILED: <reason>`. Not covered: the click on a watched body (`ActivateItem_performed`
-needs a real performed input context), and frame-by-frame following (solo, the game-over view takes over).
+- Bodies are only in the cycle while they exist: a body that was taken away or destroyed can't be watched.
+- When the whole crew is dead, the game's own end-of-day view takes over.
+
+## Testing
+
+Built against Lethal Company v81. It has not been played in the game yet, alone or with a second player.
+
+## Licence
+
+[GPL-3.0](https://github.com/9-7-8/LC_SpectateBodies/blob/HEAD/LICENSE). Spectate Enemies is AllToasters' mod; Spectate
+Bodies only reads its state and ships none of it.
+
+Developers: how it works, the patched game methods and the build are in [DEVELOPERS.md](DEVELOPERS.md).
