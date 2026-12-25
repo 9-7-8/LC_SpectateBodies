@@ -25,7 +25,9 @@ host's `SyncBodyPositionWithClients`, and a carried body hangs off its carrier),
 
 Read from its code: its swap key (E) toggles `SpectatingEnemies`; while on, its own `LateUpdate` moves the pivot and its
 `SpectateNextPlayer` prefix returns false; its `ActivateItem_performed` prefix cycles enemies, or returns false while its
-settings window is open. Spectate Bodies reads `SpectatingEnemies` and `IsMenuOpen()` by reflection (soft dependency) and
+settings window is open. Spectate Bodies reads `SpectatingEnemies` and `IsMenuOpen()` by reflection (soft dependency; since
+0.1.1 the class `SpectateEnemy.SpectateEnemies` is taken from its plugin's own assembly, found through
+`Chainloader.PluginInfos`, on first use, not with `AccessTools.TypeByName`, which lists every type of every loaded mod) and
 does nothing while either is true, lets go of a watched body when enemy mode starts, honours `__runOriginal`, and leaves a
 next-player call that comes from vanilla's E handler (E is Spectate Enemies' key) exactly as before.
 
@@ -36,7 +38,8 @@ next-player call that comes from vanilla's E handler (E is Spectate Enemies' key
 
 ## Checked
 
-Built against v81's Assembly-CSharp. Not run in the game yet.
+Built against v81's Assembly-CSharp. Not run in the game yet (0.1.1 included: to check it, one `--sb-test` run with Spectate
+Enemies in the profile, and no "Spectate Enemies is installed but its state couldn't be read" warning in the log).
 
 ## Game test (Debug builds only)
 

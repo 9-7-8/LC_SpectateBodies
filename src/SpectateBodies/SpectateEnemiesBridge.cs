@@ -11,6 +11,7 @@ namespace SpectateBodiesMod
     internal static class SpectateEnemiesBridge
     {
         internal const string Guid = "SpectateEnemy";
+        const string TypeName = "SpectateEnemy.SpectateEnemies";
         static bool looked;
         static FieldInfo instance, spectatingEnemies;
         static MethodInfo isMenuOpen;
@@ -24,7 +25,11 @@ namespace SpectateBodiesMod
                 looked = true;
                 try
                 {
-                    var t = AccessTools.TypeByName("SpectateEnemy.SpectateEnemies");
+                    // from Spectate Enemies' own assembly, or by its assembly's name if its plugin object is gone; not
+                    // AccessTools.TypeByName, which lists every type of every loaded mod (a hitch on a dead player's first click)
+                    Type t = null;
+                    if (Chainloader.PluginInfos.TryGetValue(Guid, out var info))
+                        t = info.Instance != null ? info.Instance.GetType().Assembly.GetType(TypeName) : Type.GetType(TypeName + ", SpectateEnemy");
                     if (t != null)
                     {
                         instance = AccessTools.Field(t, "Instance");

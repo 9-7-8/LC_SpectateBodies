@@ -12,7 +12,7 @@ namespace SpectateBodiesMod
     [BepInDependency(SpectateEnemiesBridge.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.spectatebodies", Name = "Spectate Bodies", Version = "0.1.0";
+        public const string Guid = "nine78.spectatebodies", Name = "Spectate Bodies", Version = "0.1.1";
         internal const string Description = "Dead players can spectate bodies: your own first, then the crew's, in the same cycle as the living players. Client-side.";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled;
